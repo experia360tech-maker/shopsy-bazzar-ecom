@@ -1,14 +1,13 @@
-
 services:
   - type: web
-    name: ecom-laravel-api
+    name: shopsy-bazzar-api
     runtime: docker
     plan: free
     region: singapore
     branch: main
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    healthCheckPath: /up
+    healthCheckPath: /api/v1/health
 
     envVars:
       - key: APP_ENV
@@ -20,8 +19,8 @@ services:
       - key: APP_KEY
         sync: false
 
-      - key: APP_URL
-        sync: false
+      - key: APP_NAME
+        value: "Shopsy Bazzar"
 
       - key: LOG_CHANNEL
         value: stderr
@@ -36,7 +35,7 @@ services:
         value: "4000"
 
       - key: DB_DATABASE
-        sync: false
+        value: shopsy_bazzar
 
       - key: DB_USERNAME
         sync: false
