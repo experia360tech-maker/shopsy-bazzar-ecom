@@ -1,6 +1,9 @@
 <?php
 
 return [
+    'super_admin_email' => env('SUPER_ADMIN_EMAIL'),
+    'super_admin_password' => env('SUPER_ADMIN_PASSWORD'),
+
     'currency' => env('SHOP_CURRENCY', 'INR'),
 
     // Flat shipping fee per order. 0 means free shipping.
