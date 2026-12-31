@@ -111,6 +111,11 @@
                   ],
                   "query": [
                     {
+                      "key": "sale",
+                      "value": "1",
+                      "disabled": true
+                    },
+                    {
                       "key": "search",
                       "value": "shirt",
                       "disabled": true
@@ -312,6 +317,11 @@
                     "latest-arrivals"
                   ],
                   "query": [
+                    {
+                      "key": "sale",
+                      "value": "1",
+                      "disabled": true
+                    },
                     {
                       "key": "per_page",
                       "value": "8"

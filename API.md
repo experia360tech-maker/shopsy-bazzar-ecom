@@ -2,6 +2,10 @@
 
 All paths below include the API prefix. Use the deployment origin as the base URL. Use JSON with Accept and Content-Type set to application/json except for file uploads and HTML invoices. Replace route parameters with numeric IDs unless the path specifies a slug or a signed verification link.
 
+**Storefront navigation** (relative to `/api/v1`)
+
+Use `/latest-arrivals` for New Arrivals and `/products?sale=1` for Sale (compare_at_price > price). Both feeds support category and sale together. Use `/products?category=women` for Women (women-ethnic, women-western and women), `category=men`, `category=kids` and `category=jewellery` for Accessories. Group the two women's branches in the menu locally. Use the actual child slug for submenus. Parent filters include visible descendants. Fetch each selection from the server, reset page to 1 and follow links.next. Avoid exact parent slug matching against individual product cards. Hide empty promotions.
+
 ## Sign in and place an order
 
 1. POST `/api/v1/auth/login` with `{"email":"buyer@example.com","password":"your-password","panel":"website"}`. Panels are website, vendor or admin. Use the returned token as `Authorization: Bearer <token>` on protected requests. Vendors need approval. Signing out invalidates the current token.

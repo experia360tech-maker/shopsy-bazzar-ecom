@@ -15,13 +15,26 @@ class ProductController extends Controller
 {
     private function catalog(Request $request): Builder
     {
+        $request->validate([
+            'category' => ['nullable', 'string', 'max:255'],
+            'sale' => ['sometimes', 'boolean'],
+        ]);
+
         $query = Product::visible()->with(['category', 'vendor.vendorProfile']);
 
         // Category slug also includes all of its subcategories
         if ($request->filled('category')) {
-            $category = Category::active()->where('slug', $request->category)->first();
-            $ids = $category ? array_merge([$category->id], $category->descendantIds()) : [];
+            $slugs = $request->category === 'women'
+                ? ['women', 'women-ethnic', 'women-western']
+                : [$request->category];
+            $ids = Category::active()->whereIn('slug', $slugs)->get()
+                ->flatMap(fn (Category $category): array => [$category->id, ...$category->descendantIds()])
+                ->unique();
             $query->whereIn('category_id', $ids);
+        }
+
+        if ($request->boolean('sale')) {
+            $query->whereColumn('compare_at_price', '>', 'price');
         }
 
         return $query;
@@ -30,7 +43,6 @@ class ProductController extends Controller
     public function latestArrivals(Request $request): AnonymousResourceCollection
     {
         $request->validate([
-            'category' => ['nullable', 'string', 'max:255'],
             'per_page' => ['sometimes', 'integer', 'between:1,50'],
             'page' => ['sometimes', 'integer', 'min:1'],
         ]);
@@ -62,7 +74,9 @@ class ProductController extends Controller
         };
 
         return ProductResource::collection(
-            $query->paginate(min($request->integer('per_page', 12), 50))
+            $query->orderByDesc('id')
+                ->paginate(min($request->integer('per_page', 12), 50))
+                ->withQueryString()
         );
     }
 

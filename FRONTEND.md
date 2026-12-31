@@ -148,6 +148,10 @@ async function attachInvoice(link, orderId, admin = false) {
 
 ## Latest arrivals and NEW badges
 
+**Storefront navigation** (relative to `/api/v1`)
+
+Use `/latest-arrivals` for New Arrivals and `/products?sale=1` for Sale (compare_at_price > price). Both feeds support category and sale together. Use `/products?category=women` for Women (women-ethnic, women-western and women), `category=men`, `category=kids` and `category=jewellery` for Accessories. Group the two women's branches in the menu locally. Use the actual child slug for submenus. Parent filters include visible descendants. Fetch each selection from the server, reset page to 1 and follow links.next. Avoid exact parent slug matching against individual product cards. Hide empty promotions.
+
 **Storefront.** Fetch GET /latest-arrivals?per_page=8 without authentication for the homepage. Use data[] for the cards, links and meta for a paginated See all page, and duration_days for optional copy. Hide the section when data is empty. Filter by category slug if needed. The list includes sold-out products, so keep the existing in_stock check for cart buttons.
 
 ```js

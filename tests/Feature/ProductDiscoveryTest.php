@@ -36,6 +36,38 @@ class ProductDiscoveryTest extends TestCase
         return Product::create($attributes + ['category_id' => $this->product->category_id, 'vendor_id' => $this->seller->id, 'name' => $name, 'price' => 60, 'stock' => 2, 'status' => 'active']);
     }
 
+    public function test_category_pages_keep_visible_descendants_and_exclude_other_departments(): void
+    {
+        $women = DB::table('categories')->insertGetId(['name' => 'Women', 'slug' => 'women']);
+        $dresses = DB::table('categories')->insertGetId(['name' => 'Dresses', 'slug' => 'dresses', 'parent_id' => $women]);
+        $first = $this->product('Summer dress', ['category_id' => $dresses]);
+        $second = $this->product('Wrap dress', ['category_id' => $dresses]);
+        $this->product('Other shirt');
+
+        $page = $this->getJson('/api/v1/products?category=women&per_page=1&sort=price_asc')
+            ->assertOk()->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.id', $second->id);
+
+        $this->getJson($page->json('links.next'))->assertOk()
+            ->assertJsonPath('meta.total', 2)->assertJsonPath('data.0.id', $first->id);
+    }
+
+    public function test_women_combines_both_branches_and_sale_requires_a_price_reduction(): void
+    {
+        $ethnic = Category::create(['name' => 'Women Ethnic', 'is_active' => true]);
+        $western = Category::create(['name' => 'Women Western', 'is_active' => true]);
+        $dresses = Category::create(['name' => 'Dresses', 'parent_id' => $western->id, 'is_active' => true]);
+        $this->product('Saree', ['category_id' => $ethnic->id, 'compare_at_price' => 60]);
+        $dress = $this->product('Dress', ['category_id' => $dresses->id, 'compare_at_price' => 90]);
+        $this->product('Shirt on sale', ['compare_at_price' => 100]);
+
+        $this->getJson('/api/v1/products?category=women')->assertOk()->assertJsonPath('meta.total', 2);
+        $this->getJson('/api/v1/products?sale=1')->assertOk()->assertJsonPath('meta.total', 2);
+        foreach (['products', 'latest-arrivals'] as $feed) {
+            $this->getJson("/api/v1/{$feed}?category=women&sale=1")->assertOk()
+                ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.id', $dress->id);
+        }
+    }
+
     public function test_history_is_private_ordered_and_clearable(): void
     {
         $url = '/api/v1/recently-viewed';
